@@ -17,6 +17,10 @@ class CompanyModel {
   final DateTime createdAt;
   final DateTime? updatedAt;
   final List<AttachedDocument> documents;
+  // Company logo / profile photo URL (Cloudinary). Empty when not set.
+  // Saved only through StudentPhotoService, never through toMap(), so an
+  // edit can never wipe a photo that was uploaded meanwhile.
+  final String photoUrl;
 
   CompanyModel({
     required this.id,
@@ -34,6 +38,7 @@ class CompanyModel {
     required this.createdAt,
     this.updatedAt,
     this.documents = const [],
+    this.photoUrl = '',
   });
 
   bool get isBranch => parentCompanyId != null && parentCompanyId!.isNotEmpty;
@@ -62,6 +67,7 @@ class CompanyModel {
       documents: (map['documents'] as List<dynamic>? ?? [])
           .map((d) => AttachedDocument.fromMap(d as Map<String, dynamic>))
           .toList(),
+      photoUrl: map['photoUrl'] ?? '',
     );
   }
 
@@ -103,6 +109,7 @@ class CompanyModel {
     String? parentCompanyId,
     DateTime? updatedAt,
     List<AttachedDocument>? documents,
+    String? photoUrl,
   }) {
     return CompanyModel(
       id: id,
@@ -120,6 +127,7 @@ class CompanyModel {
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       documents: documents ?? this.documents,
+      photoUrl: photoUrl ?? this.photoUrl,
     );
   }
 }
