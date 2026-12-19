@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../config/constants.dart';
 import '../../config/theme_colors.dart';
 import '../../models/student_model.dart';
+import '../../widgets/student_photo_avatar.dart';
 
 const kGold = Color(0xFFD4AF37);
 
@@ -80,27 +81,17 @@ class StudentInfoTab extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.all(3),
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [kGold, kTeal],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                child: CircleAvatar(
-                  radius: 30,
-                  backgroundColor: ThemeColors.surface(context),
-                  child: Text(
-                    student.name.isNotEmpty
-                        ? student.name[0].toUpperCase()
-                        : '?',
-                    style: _jakarta(
-                        size: 24, weight: FontWeight.w700, color: kGold),
-                  ),
-                ),
+              StudentPhotoEditor(
+                studentId: student.id,
+                name: student.name,
+                initialPhotoUrl: student.photoUrl,
+                radius: 44,
+                backgroundColor: ThemeColors.surface(context),
+                letterColor: kGold,
+                accentColor: kTeal,
+                ringColors: const [kGold, kTeal],
+                letterStyle: _jakarta(
+                    size: 24, weight: FontWeight.w700, color: kGold),
               ),
               Container(
                 padding:
@@ -144,6 +135,12 @@ class StudentInfoTab extends StatelessWidget {
                 _infoRow(context, 'Phone', student.phone),
                 Divider(color: ThemeColors.divider(context)),
                 _infoRow(context, 'Aadhaar', student.aadhaar),
+                Divider(color: ThemeColors.divider(context)),
+                _infoRow(context, 'EGCA Number', student.egcaNumber),
+                Divider(color: ThemeColors.divider(context)),
+                _infoRow(context, 'RPC Number', student.rpcNumber),
+                Divider(color: ThemeColors.divider(context)),
+                _infoRow(context, 'Model', student.model),
                 Divider(color: ThemeColors.divider(context)),
                 _infoRow(
                   context,

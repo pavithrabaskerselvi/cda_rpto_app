@@ -7,6 +7,7 @@ import '../../config/theme_colors.dart';
 import '../../providers/theme_provider.dart';
 import 'instructor_add_screen.dart';
 import 'instructor_detail_screen.dart';
+import '../../widgets/student_photo_avatar.dart';
 
 class InstructorListScreen extends StatefulWidget {
   const InstructorListScreen({super.key});
@@ -213,33 +214,18 @@ class _InstructorListScreenState extends State<InstructorListScreen> {
         ),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [c.gold.withValues(alpha: 0.7), c.accent.withValues(alpha: 0.5)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: CircleAvatar(
-                radius: 22,
-                backgroundColor: c.background,
-                backgroundImage: instructor.profileImageUrl != null
-                    ? NetworkImage(instructor.profileImageUrl!)
-                    : null,
-                child: instructor.profileImageUrl == null
-                    ? Text(
-                  instructor.name.isNotEmpty ? instructor.name[0].toUpperCase() : '?',
-                  style: GoogleFonts.plusJakartaSans(
-                    color: c.accent,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 17,
-                  ),
-                )
-                    : null,
-              ),
+            StudentPhotoAvatar(
+              name: instructor.name,
+              photoUrl: instructor.profileImageUrl ?? '',
+              radius: 22,
+              backgroundColor: c.background,
+              letterColor: c.accent,
+              ringColors: [
+                c.gold.withValues(alpha: 0.7),
+                c.accent.withValues(alpha: 0.5),
+              ],
+              letterStyle: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.w700),
             ),
             const SizedBox(width: 14),
             Expanded(

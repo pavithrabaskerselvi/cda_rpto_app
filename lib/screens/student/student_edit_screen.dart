@@ -19,6 +19,9 @@ class _StudentEditScreenState extends State<StudentEditScreen> {
   late TextEditingController _emailCtrl;
   late TextEditingController _phoneCtrl;
   late TextEditingController _aadhaarCtrl;
+  late TextEditingController _egcaCtrl;
+  late TextEditingController _rpcCtrl;
+  late TextEditingController _modelCtrl;
 
   late String _status;
   String? _batchId;
@@ -46,6 +49,9 @@ class _StudentEditScreenState extends State<StudentEditScreen> {
     _emailCtrl = TextEditingController(text: s.email);
     _phoneCtrl = TextEditingController(text: s.phone);
     _aadhaarCtrl = TextEditingController(text: s.aadhaar);
+    _egcaCtrl = TextEditingController(text: s.egcaNumber);
+    _rpcCtrl = TextEditingController(text: s.rpcNumber);
+    _modelCtrl = TextEditingController(text: s.model);
     _status = s.status;
     _batchId = s.batchId;
     _batchName = s.batchName;
@@ -63,6 +69,9 @@ class _StudentEditScreenState extends State<StudentEditScreen> {
     _emailCtrl.dispose();
     _phoneCtrl.dispose();
     _aadhaarCtrl.dispose();
+    _egcaCtrl.dispose();
+    _rpcCtrl.dispose();
+    _modelCtrl.dispose();
     super.dispose();
   }
 
@@ -130,6 +139,9 @@ class _StudentEditScreenState extends State<StudentEditScreen> {
         email: _emailCtrl.text.trim(),
         phone: _phoneCtrl.text.trim(),
         aadhaar: _aadhaarCtrl.text.trim(),
+        egcaNumber: _egcaCtrl.text.trim(),
+        rpcNumber: _rpcCtrl.text.trim(),
+        model: _modelCtrl.text.trim(),
         dateOfBirth: _dateOfBirth,
         batchId: _batchId,
         batchName: _batchName,
@@ -236,6 +248,24 @@ class _StudentEditScreenState extends State<StudentEditScreen> {
                   }
                   return null;
                 },
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _egcaCtrl,
+                style: TextStyle(color: ThemeColors.textPrimary(context)),
+                decoration: _decoration(context, 'EGCA Number'),
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _rpcCtrl,
+                style: TextStyle(color: ThemeColors.textPrimary(context)),
+                decoration: _decoration(context, 'RPC Number'),
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _modelCtrl,
+                style: TextStyle(color: ThemeColors.textPrimary(context)),
+                decoration: _decoration(context, 'Model'),
               ),
               const SizedBox(height: 14),
               InkWell(

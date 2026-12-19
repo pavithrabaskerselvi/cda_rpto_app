@@ -25,6 +25,9 @@ class _StudentAddScreenState extends State<StudentAddScreen> {
   final _emailCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _aadhaarCtrl = TextEditingController();
+  final _egcaCtrl = TextEditingController();
+  final _rpcCtrl = TextEditingController();
+  final _modelCtrl = TextEditingController();
 
   String? _batchId;
   String? _batchName;
@@ -38,10 +41,8 @@ class _StudentAddScreenState extends State<StudentAddScreen> {
 
   final List<String> _statuses = ['Active', 'Completed', 'Dropped'];
 
-  // When status is Dropped, only Roll No and Full Name are mandatory;
-  // every other detail becomes optional.
-  bool get _dropped => _status == 'Dropped';
-  String _lbl(String base) => _dropped ? '$base (optional)' : '$base *';
+  // Only Roll No and Full Name are mandatory; every other field is optional.
+  String _lbl(String base) => base;
 
   @override
   void initState() {
@@ -57,6 +58,9 @@ class _StudentAddScreenState extends State<StudentAddScreen> {
     _emailCtrl.dispose();
     _phoneCtrl.dispose();
     _aadhaarCtrl.dispose();
+    _egcaCtrl.dispose();
+    _rpcCtrl.dispose();
+    _modelCtrl.dispose();
     super.dispose();
   }
 
@@ -115,22 +119,6 @@ class _StudentAddScreenState extends State<StudentAddScreen> {
   Future<void> _saveStudent() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (!_dropped && _batchId == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Select a batch')));
-      return;
-    }
-    if (!_dropped && _dateOfBirth == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Select date of birth')));
-      return;
-    }
-    if (!_dropped && _instructorName == null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Select an instructor')));
-      return;
-    }
-
     setState(() => _saving = true);
 
     try {
@@ -142,6 +130,9 @@ class _StudentAddScreenState extends State<StudentAddScreen> {
         email: _emailCtrl.text.trim(),
         phone: _phoneCtrl.text.trim(),
         aadhaar: _aadhaarCtrl.text.trim(),
+        egcaNumber: _egcaCtrl.text.trim(),
+        rpcNumber: _rpcCtrl.text.trim(),
+        model: _modelCtrl.text.trim(),
         dateOfBirth: _dateOfBirth,
         batchId: _batchId ?? '',
         batchName: _batchName ?? '',
@@ -224,8 +215,6 @@ class _StudentAddScreenState extends State<StudentAddScreen> {
                 style: TextStyle(color: _textPrimary(context)),
                 keyboardType: TextInputType.phone,
                 decoration: _decoration(context, _lbl('Phone')),
-                validator: (v) =>
-                !_dropped && (v == null || v.trim().isEmpty) ? 'Required' : null,
               ),
               const SizedBox(height: 14),
               TextFormField(
@@ -237,12 +226,30 @@ class _StudentAddScreenState extends State<StudentAddScreen> {
                     .copyWith(counterText: ''),
                 validator: (v) {
                   final val = v?.trim() ?? '';
-                  if (val.isEmpty) return _dropped ? null : 'Required';
+                  if (val.isEmpty) return null;
                   if (!RegExp(r'^\d{12}$').hasMatch(val)) {
                     return 'Enter a valid 12-digit Aadhaar number';
                   }
                   return null;
                 },
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _egcaCtrl,
+                style: TextStyle(color: _textPrimary(context)),
+                decoration: _decoration(context, 'EGCA Number'),
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _rpcCtrl,
+                style: TextStyle(color: _textPrimary(context)),
+                decoration: _decoration(context, 'RPC Number'),
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _modelCtrl,
+                style: TextStyle(color: _textPrimary(context)),
+                decoration: _decoration(context, 'Model'),
               ),
               const SizedBox(height: 14),
               InkWell(
@@ -303,7 +310,6 @@ class _StudentAddScreenState extends State<StudentAddScreen> {
                         _batchName = data['batchName'] ?? data['name'] ?? '';
                       });
                     },
-                    validator: (v) => v == null && !_dropped ? 'Select a batch' : null,
                   );
                 },
               ),
@@ -331,7 +337,6 @@ class _StudentAddScreenState extends State<StudentAddScreen> {
                         .map((n) => DropdownMenuItem(value: n, child: Text(n)))
                         .toList(),
                     onChanged: (v) => setState(() => _instructorName = v),
-                    validator: (v) => v == null && !_dropped ? 'Select an instructor' : null,
                   );
                 },
               ),
