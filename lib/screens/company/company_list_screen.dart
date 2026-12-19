@@ -7,6 +7,7 @@ import '../../config/theme_colors.dart';
 import '../../providers/theme_provider.dart';
 import 'company_add_screen.dart';
 import 'company_detail_screen.dart';
+import '../../widgets/student_photo_avatar.dart';
 
 class CompanyListScreen extends StatefulWidget {
   const CompanyListScreen({super.key});
@@ -230,28 +231,18 @@ class _CompanyListScreenState extends State<CompanyListScreen> {
         ),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [c.gold.withValues(alpha: 0.7), c.accent.withValues(alpha: 0.5)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: CircleAvatar(
-                radius: 22,
-                backgroundColor: c.background,
-                child: Text(
-                  company.name.isNotEmpty ? company.name[0].toUpperCase() : '?',
-                  style: GoogleFonts.plusJakartaSans(
-                    color: c.accent,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 17,
-                  ),
-                ),
-              ),
+            StudentPhotoAvatar(
+              name: company.name,
+              photoUrl: company.photoUrl,
+              radius: 22,
+              backgroundColor: c.background,
+              letterColor: c.accent,
+              ringColors: [
+                c.gold.withValues(alpha: 0.7),
+                c.accent.withValues(alpha: 0.5),
+              ],
+              letterStyle: GoogleFonts.plusJakartaSans(
+                  fontWeight: FontWeight.w700),
             ),
             const SizedBox(width: 14),
             Expanded(

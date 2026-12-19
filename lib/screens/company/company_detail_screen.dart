@@ -5,6 +5,7 @@ import '../../models/company_model.dart';
 import '../../config/constants.dart';
 import '../../config/theme_colors.dart';
 import '../../widgets/attach_document_button.dart';
+import '../../widgets/student_photo_avatar.dart';
 import 'company_edit_screen.dart';
 
 class CompanyDetailScreen extends StatefulWidget {
@@ -180,28 +181,23 @@ class _CompanyDetailScreenState extends State<CompanyDetailScreen> {
           Center(
             child: Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [c.gold.withValues(alpha: 0.8), c.accent.withValues(alpha: 0.6)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                  child: CircleAvatar(
-                    radius: 42,
-                    backgroundColor: c.surfaceElevated,
-                    child: Text(
-                      company.name.isNotEmpty ? company.name[0].toUpperCase() : '?',
-                      style: GoogleFonts.plusJakartaSans(
-                        color: c.accent,
-                        fontSize: 30,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
+                StudentPhotoEditor(
+                  studentId: company.id,
+                  name: company.name,
+                  initialPhotoUrl: company.photoUrl,
+                  radius: 42,
+                  backgroundColor: c.surfaceElevated,
+                  letterColor: c.accent,
+                  accentColor: c.accent,
+                  ringColors: [
+                    c.gold.withValues(alpha: 0.8),
+                    c.accent.withValues(alpha: 0.6),
+                  ],
+                  letterStyle: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w800),
+                  collection: 'companies',
+                  field: 'photoUrl',
+                  folder: 'company_photos',
                 ),
                 const SizedBox(height: 14),
                 Text(
