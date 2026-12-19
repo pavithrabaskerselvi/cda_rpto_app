@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../config/theme_colors.dart';
 import '../../providers/theme_provider.dart';
 import '../../models/student_model.dart';
+import '../../widgets/student_photo_avatar.dart';
 import 'student_detail_screen.dart';
 import 'student_add_screen.dart';
 
@@ -225,30 +226,18 @@ class _StudentListScreenState extends State<StudentListScreen> {
                               ),
                             );
                           },
-                          leading: Container(
-                            padding: const EdgeInsets.all(2),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                colors: [
-                                  c.gold.withValues(alpha: 0.7),
-                                  c.accent.withValues(alpha: 0.6),
-                                ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                            ),
-                            child: CircleAvatar(
-                              radius: 22,
-                              backgroundColor: c.background,
-                              child: Text(
-                                student.name.isNotEmpty
-                                    ? student.name[0].toUpperCase()
-                                    : '?',
-                                style: GoogleFonts.plusJakartaSans(
-                                    color: c.accent, fontWeight: FontWeight.w700),
-                              ),
-                            ),
+                          leading: StudentPhotoAvatar(
+                            name: student.name,
+                            photoUrl: student.photoUrl,
+                            radius: 22,
+                            backgroundColor: c.background,
+                            letterColor: c.accent,
+                            ringColors: [
+                              c.gold.withValues(alpha: 0.7),
+                              c.accent.withValues(alpha: 0.6),
+                            ],
+                            letterStyle: GoogleFonts.plusJakartaSans(
+                                fontWeight: FontWeight.w700),
                           ),
                           title: Text(
                             student.rollNo.isNotEmpty

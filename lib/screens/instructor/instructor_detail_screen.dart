@@ -7,6 +7,7 @@ import '../../config/constants.dart';
 import '../../config/theme_colors.dart';
 import '../../providers/theme_provider.dart';
 import '../../widgets/attach_document_button.dart';
+import '../../widgets/student_photo_avatar.dart';
 import 'instructor_edit_screen.dart';
 
 class InstructorDetailScreen extends StatefulWidget {
@@ -184,33 +185,23 @@ class _InstructorDetailScreenState extends State<InstructorDetailScreen> {
           Center(
             child: Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [c.gold.withValues(alpha: 0.8), c.accent.withValues(alpha: 0.6)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                  child: CircleAvatar(
-                    radius: 42,
-                    backgroundColor: c.surfaceElevated,
-                    backgroundImage: instructor.profileImageUrl != null
-                        ? NetworkImage(instructor.profileImageUrl!)
-                        : null,
-                    child: instructor.profileImageUrl == null
-                        ? Text(
-                      instructor.name.isNotEmpty ? instructor.name[0].toUpperCase() : '?',
-                      style: GoogleFonts.plusJakartaSans(
-                        color: c.accent,
-                        fontSize: 30,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    )
-                        : null,
-                  ),
+                StudentPhotoEditor(
+                  studentId: instructor.id,
+                  name: instructor.name,
+                  initialPhotoUrl: instructor.profileImageUrl ?? '',
+                  radius: 42,
+                  backgroundColor: c.surfaceElevated,
+                  letterColor: c.accent,
+                  accentColor: c.accent,
+                  ringColors: [
+                    c.gold.withValues(alpha: 0.8),
+                    c.accent.withValues(alpha: 0.6),
+                  ],
+                  letterStyle: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w800),
+                  collection: 'instructors',
+                  field: 'profileImageUrl',
+                  folder: 'instructor_photos',
                 ),
                 const SizedBox(height: 14),
                 Text(

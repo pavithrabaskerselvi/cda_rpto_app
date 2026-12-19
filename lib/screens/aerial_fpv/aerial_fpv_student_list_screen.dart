@@ -816,13 +816,6 @@ Future<void> showStudentForm(
                   ),
                   const SizedBox(height: 10),
                   TextFormField(
-                    controller: batchAllocated,
-                    style: TextStyle(color: c.textPrimary),
-                    decoration:
-                    _dec(c, accent, 'Batch Allocated (e.g. Jan-23)'),
-                  ),
-                  const SizedBox(height: 10),
-                  TextFormField(
                     controller: batchCompleted,
                     style: TextStyle(color: c.textPrimary),
                     decoration: _dec(c, accent, 'Batch Completed (optional)'),

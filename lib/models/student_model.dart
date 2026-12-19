@@ -18,6 +18,13 @@ class StudentModel {
   final DateTime? enrollmentDate;
   final DateTime createdAt;
   final DateTime? updatedAt;
+  // Profile photo URL (Cloudinary). Empty when no photo is set.
+  // Saved only through StudentPhotoService, never through toMap(), so an
+  // edit or bulk import can never wipe a photo that was uploaded meanwhile.
+  final String photoUrl;
+  final String egcaNumber;
+  final String rpcNumber;
+  final String model; // drone model
 
   StudentModel({
     required this.id,
@@ -37,6 +44,10 @@ class StudentModel {
     this.enrollmentDate,
     required this.createdAt,
     this.updatedAt,
+    this.photoUrl = '',
+    this.egcaNumber = '',
+    this.rpcNumber = '',
+    this.model = '',
   });
 
   factory StudentModel.fromMap(Map<String, dynamic> map, String documentId) {
@@ -66,6 +77,10 @@ class StudentModel {
       updatedAt: map['updatedAt'] != null
           ? (map['updatedAt'] as Timestamp).toDate()
           : null,
+      photoUrl: map['photoUrl'] ?? '',
+      egcaNumber: map['egcaNumber'] ?? '',
+      rpcNumber: map['rpcNumber'] ?? '',
+      model: map['model'] ?? '',
     );
   }
 
@@ -83,6 +98,9 @@ class StudentModel {
       'aadhaar': aadhaar, // NEW
       'dateOfBirth':
       dateOfBirth != null ? Timestamp.fromDate(dateOfBirth!) : null, // NEW
+      'egcaNumber': egcaNumber,
+      'rpcNumber': rpcNumber,
+      'model': model,
       'batchId': batchId,
       'batchName': batchName,
       'instructorId': instructorId,
@@ -112,6 +130,10 @@ class StudentModel {
     String? status,
     DateTime? enrollmentDate,
     DateTime? updatedAt,
+    String? photoUrl,
+    String? egcaNumber,
+    String? rpcNumber,
+    String? model,
   }) {
     return StudentModel(
       id: id,
@@ -131,6 +153,10 @@ class StudentModel {
       enrollmentDate: enrollmentDate ?? this.enrollmentDate,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      photoUrl: photoUrl ?? this.photoUrl,
+      egcaNumber: egcaNumber ?? this.egcaNumber,
+      rpcNumber: rpcNumber ?? this.rpcNumber,
+      model: model ?? this.model,
     );
   }
 
