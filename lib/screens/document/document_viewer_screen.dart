@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:http/http.dart' as http;
-import 'package:url_launcher/url_launcher.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import '../../config/theme_colors.dart';
 import '../../providers/theme_provider.dart';
+import '../../utils/document_launcher.dart';
 import 'pdf_web_frame.dart';
 import 'excel_viewer.dart';
 
@@ -154,9 +154,11 @@ class _DocumentViewerScreenState extends State<DocumentViewerScreen> {
   }
 
   Future<void> _openExternally() async {
-    final uri = Uri.tryParse(widget.url);
-    if (uri == null) return;
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final ok = await DocumentLauncher.open(widget.url);
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open the document')));
+    }
   }
 
   void _retryPdf() {

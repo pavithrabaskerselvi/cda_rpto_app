@@ -167,22 +167,44 @@ class _BatchPhotosScreenState extends State<BatchPhotosScreen> {
                   final doc = docs[index];
                   final data = doc.data() as Map<String, dynamic>;
                   final url = data['url'] as String? ?? '';
-                  return GestureDetector(
-                    onTap: () => _openFullscreen(url),
-                    onLongPress: () => _deletePhoto(doc.id),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: Image.network(
-                        url,
-                        fit: BoxFit.cover,
-                        loadingBuilder: (context, child, progress) =>
-                        progress == null ? child : Container(color: _kSurface(context)),
-                        errorBuilder: (context, error, stack) => Container(
-                          color: _kSurface(context),
-                          child: Icon(Icons.broken_image_outlined, color: _kTextMuted(context)),
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      GestureDetector(
+                        onTap: () => _openFullscreen(url),
+                        onLongPress: () => _deletePhoto(doc.id),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.network(
+                            url,
+                            fit: BoxFit.cover,
+                            loadingBuilder: (context, child, progress) =>
+                            progress == null ? child : Container(color: _kSurface(context)),
+                            errorBuilder: (context, error, stack) => Container(
+                              color: _kSurface(context),
+                              child: Icon(Icons.broken_image_outlined, color: _kTextMuted(context)),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                      // Visible delete button on every photo.
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: Material(
+                          color: Colors.black.withValues(alpha: 0.55),
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => _deletePhoto(doc.id),
+                            child: const Padding(
+                              padding: EdgeInsets.all(5),
+                              child: Icon(Icons.delete_outline, color: Colors.white, size: 18),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   );
                 },
               );

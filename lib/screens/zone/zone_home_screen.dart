@@ -234,13 +234,8 @@ class _ZoneHomeScreenState extends State<ZoneHomeScreen> {
     }
   }
 
-  Future<void> _open(String url) async {
-    final ok = await DocumentLauncher.open(url);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open document')));
-    }
-  }
+  Future<void> _open(String url, [String? name]) =>
+      DocumentLauncher.view(context, url: url, name: name);
 
   Future<void> _remove(DocumentSnapshot<Map<String, dynamic>> d) async {
     final yes = await showDialog<bool>(
@@ -434,9 +429,11 @@ class _ZoneHomeScreenState extends State<ZoneHomeScreen> {
                                     color: c.textSecondary,
                                     fontSize: 11.5)),
                             onTap: () =>
-                                _open((d.data()['url'] ?? '').toString()),
+                                _open((d.data()['url'] ?? '').toString(),
+                                    (d.data()['title'] ?? d.data()['name'] ?? '').toString()),
                             trailing: IconButton(
-                              icon: Icon(Icons.close, color: c.danger),
+                              icon: Icon(Icons.delete_outline, color: c.danger),
+                              tooltip: 'Delete',
                               onPressed: () => _remove(d),
                             ),
                           ),

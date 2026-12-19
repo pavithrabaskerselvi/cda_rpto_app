@@ -425,13 +425,8 @@ class _FacilityDetailScreenState extends State<FacilityDetailScreen> {
     }
   }
 
-  Future<void> _open(String url) async {
-    final ok = await DocumentLauncher.open(url);
-    if (!ok && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Could not open document')));
-    }
-  }
+  Future<void> _open(String url, [String? name]) =>
+      DocumentLauncher.view(context, url: url, name: name);
 
   Future<void> _removeDoc(Map<String, dynamic> e) async {
     final yes = await showDialog<bool>(
@@ -679,9 +674,11 @@ class _FacilityDetailScreenState extends State<FacilityDetailScreen> {
                                   style: GoogleFonts.plusJakartaSans(
                                       color: c.textSecondary,
                                       fontSize: 11.5)),
-                              onTap: () => _open((e['url'] ?? '').toString()),
+                              onTap: () => _open((e['url'] ?? '').toString(),
+                                  (e['title'] ?? '').toString()),
                               trailing: IconButton(
-                                icon: Icon(Icons.close, color: c.danger),
+                                icon: Icon(Icons.delete_outline, color: c.danger),
+                                tooltip: 'Delete',
                                 onPressed: () => _removeDoc(e),
                               ),
                             ),

@@ -1,13 +1,13 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/theme.dart';
 import '../../config/vault_categories.dart';
 import '../../models/vault_document_model.dart';
 import '../../models/vault_subfolder_model.dart';
 import '../../providers/vault_provider.dart';
+import '../../utils/document_launcher.dart';
 import 'vault_bulk_import_screen.dart';
 
 /// Generic, any-depth folder browser for Vault categories flagged with
@@ -419,6 +419,11 @@ class _FileTile extends StatelessWidget {
                 ],
               ),
             ),
+            IconButton(
+              icon: const Icon(Icons.delete_outline, color: AppColors.coral, size: 20),
+              tooltip: 'Delete',
+              onPressed: () => _confirmDelete(context),
+            ),
             PopupMenuButton<String>(
               icon: const Icon(Icons.more_vert, color: AppColors.textSecondary, size: 20),
               onSelected: (value) {
@@ -467,16 +472,8 @@ class _FileTile extends StatelessWidget {
     );
   }
 
-  Future<void> _viewDoc(BuildContext context) async {
-    final uri = Uri.tryParse(doc.url);
-    if (uri == null || !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open file')),
-        );
-      }
-    }
-  }
+  Future<void> _viewDoc(BuildContext context) =>
+      DocumentLauncher.view(context, url: doc.url, name: doc.fileName);
 
   void _renameDialog(BuildContext context) {
     final controller = TextEditingController(text: doc.fileName);

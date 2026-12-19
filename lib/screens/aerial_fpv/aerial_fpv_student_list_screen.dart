@@ -675,8 +675,7 @@ Future<void> showStudentForm(
           final res = await FilePicker.platform.pickFiles(
             allowMultiple: true,
             withData: true,
-            type: FileType.custom,
-            allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'],
+            type: FileType.any, // show every file, same as File Explorer
           );
           if (res == null) return;
 
@@ -685,7 +684,7 @@ Future<void> showStudentForm(
             if (bytes == null) continue;
             if (bytes.length > kAerialFpvMaxDocBytes) {
               messenger.showSnackBar(SnackBar(
-                  content: Text('"${f.name}" 10 MB-ku mela irukku, skip pannirukken')));
+                  content: Text('"${f.name}" is larger than 10 MB and was skipped')));
               continue;
             }
             final p = _PendingUpload(f.name);
@@ -953,7 +952,7 @@ Future<void> showStudentForm(
                           ),
                           InkWell(
                             onTap: busy ? null : () => setS(() => docs.removeAt(i)),
-                            child: Icon(Icons.close, size: 18, color: c.danger),
+                            child: Icon(Icons.delete_outline, size: 18, color: c.danger),
                           ),
                         ],
                       ),

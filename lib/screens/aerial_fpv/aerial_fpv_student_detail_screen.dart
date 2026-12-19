@@ -20,20 +20,15 @@ class AerialFpvStudentDetailScreen extends StatelessWidget {
   DocumentReference<Map<String, dynamic>> get _ref =>
       FirebaseFirestore.instance.collection(kAerialFpvCollection).doc(docId);
 
-  Future<void> _open(BuildContext context, String url) async {
-    final ok = await DocumentLauncher.open(url);
-    if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Document open aagala')));
-    }
-  }
+  Future<void> _open(BuildContext context, String url, String name) =>
+      DocumentLauncher.view(context, url: url, name: name);
 
   Future<void> _removeDoc(BuildContext context, Map<String, dynamic> e) async {
     final yes = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Remove document?'),
-        content: Text('"${e['title'] ?? 'Document'}" remove aagidum.'),
+        content: Text('"${e['title'] ?? 'Document'}" will be removed.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -57,7 +52,7 @@ class AerialFpvStudentDetailScreen extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('Delete student?'),
         content:
-        const Text('Student details + documents ellam delete aagidum.'),
+        const Text('All student details and documents will be deleted.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -250,7 +245,7 @@ class AerialFpvStudentDetailScreen extends StatelessWidget {
                             padding: const EdgeInsets.all(20),
                             child: Center(
                               child: Text(
-                                'Documents illa. Top-la edit icon tap panni upload pannunga.',
+                                'No documents yet. Tap the edit icon at the top to upload.',
                                 textAlign: TextAlign.center,
                                 style: GoogleFonts.plusJakartaSans(
                                     color: c.textSecondary, fontSize: 12.5),
@@ -295,9 +290,11 @@ class AerialFpvStudentDetailScreen extends StatelessWidget {
                                       color: c.textSecondary,
                                       fontSize: 11.5)),
                               onTap: () =>
-                                  _open(context, (e['url'] ?? '').toString()),
+                                  _open(context, (e['url'] ?? '').toString(),
+                                      (e['title'] ?? '').toString()),
                               trailing: IconButton(
-                                icon: Icon(Icons.close, color: c.danger),
+                                icon: Icon(Icons.delete_outline, color: c.danger),
+                                tooltip: 'Delete',
                                 onPressed: () => _removeDoc(context, e),
                               ),
                             ),

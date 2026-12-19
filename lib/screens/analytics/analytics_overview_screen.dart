@@ -72,6 +72,8 @@ class _AnalyticsOverviewScreenState extends State<AnalyticsOverviewScreen>
   static const Color teal = Color(0xFF14B8A6);
   static const Color gold = Color(0xFFFFB020);
   static const Color droneColor = Color(0xFF4FC3F7);
+  static const Color smallColor = Color(0xFF14B8A6);
+  static const Color mediumColor = Color(0xFF8B5CF6);
   static const List<Color> _headerGradient = [Color(0xFF0A1628), Color(0xFF1B3B7A)];
 
   List<InsightAlertTile> _buildInsights(AnalyticsSummaryModel s) {
@@ -92,6 +94,18 @@ class _AnalyticsOverviewScreenState extends State<AnalyticsOverviewScreen>
     if (s.upcomingBatches > 0) {
       insights.add(InsightAlertTile(
         message: '${s.upcomingBatches} batch${s.upcomingBatches == 1 ? '' : 'es'} upcoming, not yet started',
+        severity: InsightSeverity.info,
+      ));
+    }
+    if (s.mediumStats.ongoingBatches > 0 || s.smallStats.ongoingBatches > 0) {
+      insights.add(InsightAlertTile(
+        message: 'Ongoing now: ${s.smallStats.ongoingBatches} Small and ${s.mediumStats.ongoingBatches} Medium batch${s.smallStats.ongoingBatches + s.mediumStats.ongoingBatches == 1 ? '' : 'es'}',
+        severity: InsightSeverity.info,
+      ));
+    }
+    if (s.totalBatches > 0 && s.mediumStats.totalBatches == 0) {
+      insights.add(const InsightAlertTile(
+        message: 'No Medium batches yet. All batches are Small.',
         severity: InsightSeverity.info,
       ));
     }
@@ -309,6 +323,60 @@ class _AnalyticsOverviewScreenState extends State<AnalyticsOverviewScreen>
                               PieSlice(label: 'Completed', value: s.completedBatches.toDouble(), color: const Color(0xFF1E5FC8)),
                             ],
                           ),
+                          const SizedBox(height: 16),
+
+                          // ---- Small vs Medium batch size donut chart ----
+                          PieChartCard(
+                            title: 'Batch Size Breakdown',
+                            centerLabel: '${s.totalBatches}',
+                            slices: [
+                              PieSlice(label: 'Small Batches', value: s.smallStats.totalBatches.toDouble(), color: smallColor),
+                              PieSlice(label: 'Medium Batches', value: s.mediumStats.totalBatches.toDouble(), color: mediumColor),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+
+                          // ---- Small and Medium detail cards ----
+                          Text(
+                            'Small & Medium Batch Details',
+                            style: TextStyle(
+                              color: _textPrimary(context),
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final smallCard = _BatchSizeDetailCard(
+                                stats: s.smallStats,
+                                accentColor: smallColor,
+                                icon: Icons.groups_2_outlined,
+                              );
+                              final mediumCard = _BatchSizeDetailCard(
+                                stats: s.mediumStats,
+                                accentColor: mediumColor,
+                                icon: Icons.groups_outlined,
+                              );
+                              if (constraints.maxWidth < 600) {
+                                return Column(
+                                  children: [
+                                    smallCard,
+                                    const SizedBox(height: 12),
+                                    mediumCard,
+                                  ],
+                                );
+                              }
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(child: smallCard),
+                                  const SizedBox(width: 12),
+                                  Expanded(child: mediumCard),
+                                ],
+                              );
+                            },
+                          ),
                           const SizedBox(height: 20),
 
                           // ---- Trend line charts ----
@@ -426,6 +494,236 @@ class _AnalyticsLinkTile extends StatelessWidget {
         title: Text(label, style: TextStyle(color: _textPrimary(context))),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: onTap,
+      ),
+    );
+  }
+}
+
+// ---------------- Small / Medium batch detail card ----------------
+
+/// One card with the full details for a batch size group: batch counts by
+/// status, student counts by status, average batch size, completion rate
+/// and revenue.
+class _BatchSizeDetailCard extends StatelessWidget {
+  final BatchSizeStats stats;
+  final Color accentColor;
+  final IconData icon;
+
+  const _BatchSizeDetailCard({
+    required this.stats,
+    required this.accentColor,
+    required this.icon,
+  });
+
+  bool _isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
+  Color _surface(BuildContext c) =>
+      _isDark(c) ? const Color(0xFF0F1B2E) : const Color(0xFFFFFFFF);
+  Color _textPrimary(BuildContext c) =>
+      _isDark(c) ? Colors.white : const Color(0xFF0B1220);
+  Color _textSecondary(BuildContext c) =>
+      _isDark(c) ? Colors.white70 : const Color(0xFF5B6472);
+
+  @override
+  Widget build(BuildContext context) {
+    final s = stats;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: _surface(context),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: accentColor.withValues(alpha: 0.35)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: _isDark(context) ? 0.25 : 0.05),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header: icon + title + batch count badge
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: accentColor, size: 20),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '${s.size} Batches',
+                  style: TextStyle(
+                    color: _textPrimary(context),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: accentColor,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${s.totalBatches}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // Quick stat chips
+          Row(
+            children: [
+              _miniStat(context, 'Students', '${s.totalStudents}'),
+              _miniStat(context, 'Avg / Batch', s.averageStudentsPerBatch.toStringAsFixed(1)),
+              _miniStat(context, 'Complete', '${s.completionRate.toStringAsFixed(0)}%'),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          _sectionLabel(context, 'Batch Status'),
+          _detailRow(context, 'Ongoing', s.ongoingBatches, s.totalBatches, const Color(0xFF14B8A6)),
+          _detailRow(context, 'Upcoming', s.upcomingBatches, s.totalBatches, const Color(0xFFFFB020)),
+          _detailRow(context, 'Completed', s.completedBatches, s.totalBatches, const Color(0xFF1E5FC8)),
+          const SizedBox(height: 10),
+
+          _sectionLabel(context, 'Student Status'),
+          _detailRow(context, 'Active', s.activeStudents, s.totalStudents, const Color(0xFF2ECC71)),
+          _detailRow(context, 'Completed', s.completedStudents, s.totalStudents, const Color(0xFF1E5FC8)),
+          _detailRow(context, 'Dropped', s.droppedStudents, s.totalStudents, const Color(0xFFE74C3C)),
+          const SizedBox(height: 10),
+
+          Divider(color: _textSecondary(context).withValues(alpha: 0.15), height: 16),
+          Row(
+            children: [
+              Icon(Icons.currency_rupee_rounded, size: 16, color: _textSecondary(context)),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  'Revenue',
+                  style: TextStyle(color: _textSecondary(context), fontSize: 12.5),
+                ),
+              ),
+              Text(
+                '₹${s.revenue.toStringAsFixed(0)}',
+                style: TextStyle(
+                  color: _textPrimary(context),
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _miniStat(BuildContext context, String label, String value) {
+    return Expanded(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 3),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+        decoration: BoxDecoration(
+          color: accentColor.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                style: TextStyle(
+                  color: accentColor,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: _textSecondary(context), fontSize: 10.5),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionLabel(BuildContext context, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Text(
+        text.toUpperCase(),
+        style: TextStyle(
+          color: _textSecondary(context),
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.8,
+        ),
+      ),
+    );
+  }
+
+  Widget _detailRow(BuildContext context, String label, int value, int total, Color color) {
+    final pct = total == 0 ? 0.0 : value / total;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(color: _textPrimary(context), fontSize: 13),
+                ),
+              ),
+              Text(
+                '$value (${(pct * 100).toStringAsFixed(0)}%)',
+                style: TextStyle(
+                  color: _textSecondary(context),
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: pct,
+              minHeight: 5,
+              backgroundColor: color.withValues(alpha: 0.12),
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }

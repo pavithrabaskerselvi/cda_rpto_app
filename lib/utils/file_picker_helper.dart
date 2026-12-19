@@ -11,12 +11,11 @@ import 'package:file_picker/file_picker.dart';
 class FilePickerHelper {
   FilePickerHelper._(); // static-only class
 
-  /// Picks a single document: pdf, jpg, png, doc, docx.
+  /// Picks a single document of any file type.
   /// Returns null if the user cancels.
   static Future<PlatformFile?> pickDocument() async {
     final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'],
+      type: FileType.any, // show every file, same as File Explorer
       allowMultiple: false,
       withData: true, // forces .bytes to be populated on all platforms
     );
@@ -35,11 +34,10 @@ class FilePickerHelper {
     return result.files.single;
   }
 
-  /// Picks multiple documents at once.
+  /// Picks multiple documents of any file type at once.
   static Future<List<PlatformFile>> pickMultipleDocuments() async {
     final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'],
+      type: FileType.any, // show every file, same as File Explorer
       allowMultiple: true,
       withData: true,
     );

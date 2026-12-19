@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/theme.dart';
 import '../../config/vault_categories.dart';
 import '../../models/vault_document_model.dart';
 import '../../providers/vault_provider.dart';
+import '../../utils/document_launcher.dart';
 
 /// Cross-category search across every file in RPTO Vault. Also fills
 /// the previously-empty `screens/search/` slot if you want the bottom
@@ -116,12 +116,13 @@ class _VaultSearchScreenState extends State<VaultSearchScreen> {
                     category.label,
                     style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
                   ),
-                  onTap: () async {
-                    final uri = Uri.tryParse(doc.url);
-                    if (uri != null) {
-                      await launchUrl(uri, mode: LaunchMode.externalApplication);
-                    }
-                  },
+                  onTap: () => DocumentLauncher.view(context,
+                      url: doc.url, name: doc.fileName),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete_outline, color: AppColors.coral, size: 20),
+                    tooltip: 'Delete',
+                    onPressed: () => _confirmDelete(context, vault, doc),
+                  ),
                 ),
               );
             },
@@ -129,5 +130,32 @@ class _VaultSearchScreenState extends State<VaultSearchScreen> {
         },
       ),
     );
+  }
+
+  /// Asks for confirmation, deletes the file from the vault, then reruns
+  /// the current search so the deleted file disappears from the results.
+  Future<void> _confirmDelete(
+      BuildContext context, VaultProvider vault, VaultDocument doc) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete file?'),
+        content: Text('Remove "${doc.fileName}" from the vault?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete', style: TextStyle(color: AppColors.coral)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await vault.deleteDocument(doc.id, doc.categoryKey);
+    if (_controller.text.trim().isNotEmpty) {
+      await vault.search(_controller.text);
+    }
   }
 }

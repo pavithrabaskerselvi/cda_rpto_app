@@ -109,8 +109,7 @@ class _StudentDocumentsTabState extends State<StudentDocumentsTab> {
 
   Future<void> _uploadDocument({required String title, String? existingDocId}) async {
     final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'],
+      type: FileType.any, // show every file, same as File Explorer
       withData: true,
     );
     if (result == null || result.files.isEmpty) return;
@@ -161,8 +160,7 @@ class _StudentDocumentsTabState extends State<StudentDocumentsTab> {
 
   Future<void> _bulkUploadDocuments() async {
     final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'],
+      type: FileType.any, // show every file, same as File Explorer
       withData: true,
       allowMultiple: true,
     );
@@ -322,6 +320,40 @@ class _StudentDocumentsTabState extends State<StudentDocumentsTab> {
         builder: (_) => DocumentViewerScreen(name: name, url: url),
       ),
     );
+  }
+
+  /// Asks for confirmation, then deletes this one document record.
+  Future<void> _deleteDocument(QueryDocumentSnapshot doc, String title) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete document?'),
+        content: Text('"$title" will be deleted from this student. This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      await _docsRef.doc(doc.id).delete();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('"$title" deleted')),
+        );
+      }
+    } catch (e) {
+      _showError('Could not delete "$title": $e');
+    }
   }
 
   void _addCustomDocument() {
@@ -677,6 +709,14 @@ class _StudentDocumentsTabState extends State<StudentDocumentsTab> {
                     icon: const Icon(Icons.open_in_new, color: _pAccent, size: 20),
                     tooltip: 'View',
                     onPressed: () => _openDocument(doc['url'] as String, name: title),
+                  ),
+                if (hasFile)
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+                    tooltip: 'Delete',
+                    onPressed: (_uploading || _bulkUploading)
+                        ? null
+                        : () => _deleteDocument(doc, title),
                   ),
                 if (onUpload != null)
                   IconButton(

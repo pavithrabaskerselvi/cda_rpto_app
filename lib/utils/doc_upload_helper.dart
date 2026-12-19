@@ -16,9 +16,6 @@ class DocUploadHelper {
   DocUploadHelper._();
 
   static const int maxBytes = 10 * 1024 * 1024; // 10 MB
-  static const List<String> allowedExtensions = [
-    'pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'
-  ];
 
   static const String _cloud = 'vmi67fhz';
   static const String _preset = 'rpto_unsigned';
@@ -28,8 +25,7 @@ class DocUploadHelper {
     final res = await FilePicker.platform.pickFiles(
       allowMultiple: true,
       withData: true,
-      type: FileType.custom,
-      allowedExtensions: allowedExtensions,
+      type: FileType.any, // show every file, same as File Explorer
     );
     if (res == null) return [];
     return res.files;

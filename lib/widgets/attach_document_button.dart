@@ -168,14 +168,8 @@ class AttachDocumentButtonState extends State<AttachDocumentButton> {
 
   // ---------------- upload / replace / delete ----------------
 
-  // File types accepted everywhere documents are attached — includes
-  // spreadsheets (xlsx/xls/csv) alongside pdf/images/word docs so the
-  // batch-module screens (Schedule, Logbook, Master Sheet, etc.) can
-  // actually take the Excel files they're meant to hold.
-  static const List<String> _acceptedExtensions = [
-    'pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx', 'HEIC',
-    'xls', 'xlsx', 'csv',
-  ];
+  // Every file type can be attached: the picker shows exactly what File
+  // Explorer shows, and DocumentViewerScreen can open any type.
 
   Future<void> _pickAndUpload({String? key, bool allowMultiple = false}) async {
     // Bulk import: let the user select several files in one go. A
@@ -183,8 +177,7 @@ class AttachDocumentButtonState extends State<AttachDocumentButton> {
     // one document, but freeform "Attach Document" and folder-style
     // ("Add") slots can take a whole batch of files at once.
     final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: _acceptedExtensions,
+      type: FileType.any, // show every file, same as File Explorer
       withData: true, // important for Flutter Web
       allowMultiple: true,
     );
@@ -302,8 +295,7 @@ class AttachDocumentButtonState extends State<AttachDocumentButton> {
   /// [oldDoc.key] already carries whichever of those it is.
   Future<void> _replaceDocument(AttachedDocument oldDoc) async {
     final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: _acceptedExtensions,
+      type: FileType.any, // show every file, same as File Explorer
       withData: true,
     );
     if (result == null || result.files.isEmpty) return;

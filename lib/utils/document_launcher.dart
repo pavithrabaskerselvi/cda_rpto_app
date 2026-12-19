@@ -1,4 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../screens/document/document_viewer_screen.dart';
 
 /// DocumentLauncher
 /// -----------------
@@ -12,12 +15,48 @@ class DocumentLauncher {
   /// Opens the given Cloudinary secureUrl in the device's default handler
   /// (browser for PDFs/images, unless a native viewer is registered).
   static Future<bool> open(String secureUrl) async {
-    final uri = Uri.tryParse(secureUrl);
-    if (uri == null) return false;
+    final uri = Uri.tryParse(secureUrl.trim());
+    if (uri == null || !uri.hasScheme) return false;
 
-    if (!await canLaunchUrl(uri)) return false;
+    // canLaunchUrl() returns false on Android 11+ unless the manifest
+    // declares <queries>, so try launching directly instead of checking.
+    try {
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        return true;
+      }
+    } catch (_) {
+      // Fall through to the platform default below.
+    }
+    try {
+      return await launchUrl(uri, mode: LaunchMode.platformDefault);
+    } catch (_) {
+      return false;
+    }
+  }
 
-    return launchUrl(uri, mode: LaunchMode.externalApplication);
+  /// Opens the document inside the app with [DocumentViewerScreen].
+  /// PDFs, images and .xlsx files render in-app on phone, web and desktop,
+  /// so no external app is needed. Other file types show an
+  /// "Open in Browser" button inside the viewer.
+  static Future<void> view(BuildContext context,
+      {required String url, String? name}) async {
+    final cleanUrl = url.trim();
+    if (cleanUrl.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('This document has no file link')));
+      return;
+    }
+    var title = (name ?? '').trim();
+    if (title.isEmpty) {
+      final uri = Uri.tryParse(cleanUrl);
+      final segments = uri?.pathSegments ?? const <String>[];
+      title = segments.isNotEmpty
+          ? Uri.decodeComponent(segments.last)
+          : 'Document';
+    }
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => DocumentViewerScreen(name: title, url: cleanUrl),
+    ));
   }
 
   /// Opens a document record's URL directly from the Map returned by

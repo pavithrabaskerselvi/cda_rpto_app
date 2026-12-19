@@ -36,6 +36,37 @@ class AnalyticsService {
         if (status == 'Completed') batchCompleted++;
       }
 
+      // ---- Small / Medium batch details ----
+      // batchId -> 'Small' or 'Medium' (no batchSize field counts as Small)
+      final sizeByBatch = <String, String>{};
+      final small = _SizeCounter('Small');
+      final medium = _SizeCounter('Medium');
+      for (final doc in batchesSnap.docs) {
+        final data = doc.data();
+        final size = _batchSizeOf(data);
+        sizeByBatch[doc.id] = size;
+        final counter = size == 'Medium' ? medium : small;
+        counter.batches++;
+        final status = (data['status'] ?? '').toString();
+        if (status == 'Ongoing') counter.ongoing++;
+        if (status == 'Upcoming') counter.upcoming++;
+        if (status == 'Completed') counter.completedBatches++;
+      }
+      final sizeByStudent = <String, String>{};
+      for (final doc in studentsSnap.docs) {
+        final data = doc.data();
+        final batchId = (data['batchId'] ?? '').toString();
+        final size = sizeByBatch[batchId];
+        if (size == null) continue; // student not linked to a known batch
+        sizeByStudent[doc.id] = size;
+        final counter = size == 'Medium' ? medium : small;
+        counter.students++;
+        final status = (data['status'] ?? '').toString();
+        if (status == 'Active') counter.activeStudents++;
+        if (status == 'Completed') counter.completedStudents++;
+        if (status == 'Dropped') counter.droppedStudents++;
+      }
+
       int activeInstructors = 0;
       for (final doc in instructorsSnap.docs) {
         if ((doc.data()['status'] ?? '') == 'Active') activeInstructors++;
@@ -47,6 +78,9 @@ class AnalyticsService {
         final fee = FeeModel.fromMap(doc.data(), doc.id);
         totalRevenue += fee.amountPaid;
         feesByStudent.putIfAbsent(fee.studentId, () => []).add(fee);
+        final size = sizeByStudent[fee.studentId];
+        if (size == 'Medium') medium.revenue += fee.amountPaid;
+        if (size == 'Small') small.revenue += fee.amountPaid;
       }
       double totalDue = 0;
       for (final entry in feesByStudent.entries) {
@@ -72,6 +106,8 @@ class AnalyticsService {
         totalSimulators: simsSnap.docs.length,
         totalRevenue: totalRevenue,
         totalDue: totalDue,
+        smallStats: small.toStats(),
+        mediumStats: medium.toStats(),
       );
     });
   }
@@ -155,10 +191,7 @@ class AnalyticsService {
         doc.id,
         data['batchName'] ?? '',
         countByBatch[doc.id] ?? 0,
-        // batches without a batchSize field count as Small
-        (data['batchSize'] ?? '').toString().toLowerCase().startsWith('medium')
-            ? 'Medium'
-            : 'Small',
+        _batchSizeOf(data),
       );
     }).toList()
       ..sort((a, b) => b.studentCount.compareTo(a.studentCount));
@@ -202,6 +235,13 @@ class AnalyticsService {
       ..sort((a, b) => b.studentCount.compareTo(a.studentCount));
   }
 
+  /// 'Medium' when batchSize starts with "medium", otherwise 'Small'
+  /// (batches without a batchSize field count as Small).
+  static String _batchSizeOf(Map<String, dynamic> data) =>
+      (data['batchSize'] ?? '').toString().toLowerCase().startsWith('medium')
+          ? 'Medium'
+          : 'Small';
+
   static String _monthLabel(DateTime d) {
     const months = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -209,4 +249,27 @@ class AnalyticsService {
     ];
     return months[d.month - 1];
   }
+}
+
+/// Mutable tally used while building [BatchSizeStats].
+class _SizeCounter {
+  final String size;
+  int batches = 0, ongoing = 0, upcoming = 0, completedBatches = 0;
+  int students = 0, activeStudents = 0, completedStudents = 0, droppedStudents = 0;
+  double revenue = 0;
+
+  _SizeCounter(this.size);
+
+  BatchSizeStats toStats() => BatchSizeStats(
+    size: size,
+    totalBatches: batches,
+    ongoingBatches: ongoing,
+    upcomingBatches: upcoming,
+    completedBatches: completedBatches,
+    totalStudents: students,
+    activeStudents: activeStudents,
+    completedStudents: completedStudents,
+    droppedStudents: droppedStudents,
+    revenue: revenue,
+  );
 }
